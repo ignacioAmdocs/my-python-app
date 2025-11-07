@@ -1,0 +1,28 @@
+name: Build macOS App
+
+on:
+  push:
+    tags:
+      - 'v*'  # This triggers the build when you push a tag like v1.0
+
+jobs:
+  build:
+    runs-on: macos-latest  # This runs on a virtual Mac
+    steps:
+      - uses: actions/checkout@v4  # Downloads your code
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'  # Change to your Python version, e.g., '3.10'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi  # Installs your deps if file exists
+      - name: Build with PyInstaller
+        run: pyinstaller --onefile --windowed instagram_comments_downloader.py  # Replace 'instagram_comments_downloader.py' with your script name; --onefile makes a single file, --windowed for GUI if needed
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-app
+          path: dist/*  # Uploads the built files (your .app will be here)
